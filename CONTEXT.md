@@ -57,3 +57,24 @@ skills.md                       Available skills and slash commands
 | Empowr Main Site | `../Empowr Main Site/` | Main CIC website — links to EELA sessions |
 | Empowr Dashboard | `../Empowr Dashboard/` | Internal staff dashboard |
 | Empowr Heroes | `../empowr-heroes-nextjs/` | Donation platform |
+
+## Cross-Workspace Flows
+
+- **New page:** spec in `planning/spec/` → build in `src/` → verify in `ops/`
+- **New feature with tech decision:** log ADR in `planning/decisions/` → architecture note in `planning/architecture/` → build in `src/`
+- **Deploy:** confirm env vars in `ops/` → run build from `src/` → push to trigger Netlify
+
+## File Placement
+
+- New pages → `src/app/<route>/page.tsx`
+- Reusable UI → `src/components/`
+- Utilities, constants, shared types → `src/lib/`
+- Static assets → `src/public/`
+- Netlify functions → `src/netlify/functions/`
+
+## Deployment
+
+- Platform: Netlify
+- Domain: eela.empowrcic.org
+- Branch: main
+- Base directory: src/
