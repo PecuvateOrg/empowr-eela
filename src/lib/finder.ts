@@ -20,6 +20,7 @@ const DATES_SHOWN = 4;
 
 export interface FinderDate {
   startsAt: string;
+  endsAt: string | null;
   label: string | null;
   venue: string | null;
   bookUrl: string;
@@ -73,7 +74,7 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
       const { min, max } = parseAges(o.ages);
       const dates = (members?.dates ?? [])
         .filter((d) => d.bookable && Date.parse(d.starts_at) > now)
-        .map((d) => ({ startsAt: d.starts_at, label: d.label, venue: d.venue, bookUrl: d.book_url }));
+        .map((d) => ({ startsAt: d.starts_at, endsAt: d.ends_at, label: d.label, venue: d.venue, bookUrl: d.book_url }));
       row = {
         offering: o.offering,
         // No Members row or page (off-platform): readable slug, as /llms.txt does.
