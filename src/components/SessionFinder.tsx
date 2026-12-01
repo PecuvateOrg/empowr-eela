@@ -8,15 +8,22 @@ import { DAYS, TYPES, matches, readFilters, type Filters, type FinderRow } from 
 const TYPE_LABEL: Record<string, string> = { lesson: 'Lessons', session: 'Sessions', camp: 'Camps', event: 'Events' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const when = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London',
+const when = (startsAt: string, endsAt: string | null) => {
+  const date = (iso: string) => new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London',
   }).format(new Date(iso));
+  const clock = (iso: string) => new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London',
+  }).format(new Date(iso));
+  const start = `${date(startsAt)}, ${clock(startsAt)}`;
+  if (!endsAt) return start;
+  return `${start}–${date(startsAt) === date(endsAt) ? clock(endsAt) : `${date(endsAt)}, ${clock(endsAt)}`}`;
+};
 
 // "Wednesday (indoor)" on a Wednesday slot reads "Wednesdays 17:00–18:00 (indoor)";
 // other slot names ("Level 1") lead.
 function slotText(s: FinderRow['slots'][number]) {
-  const when = s.day === 'Varies' ? 'Dates vary' : `${s.day}s ${s.time}`;
+  const when = s.day === 'Varies' ? 'See scheduled dates below' : `${s.day}s ${s.time}`;
   if (!s.label) return when;
   if (s.label.startsWith(s.day)) return `${when} ${s.label.slice(s.day.length).trim()}`.trim();
   return `${s.label}: ${when}`;
@@ -117,7 +124,7 @@ export function FinderView({ rows, f, set = () => {}, clear }: { rows: FinderRow
             </div>
             <ul className="text-sm text-mid mb-3">
               {r.slots.map((s, i) => (
-                <li key={i}>{slotText(s)} · {s.venue.split(',')[0]}</li>
+                <li key={i}>{slotText(s)} · {s.venue}</li>
               ))}
             </ul>
 
@@ -126,8 +133,9 @@ export function FinderView({ rows, f, set = () => {}, clear }: { rows: FinderRow
                 {r.dates.map((d) => (
                   <li key={d.startsAt}>
                     <a href={d.bookUrl} onClick={() => book(r, d.bookUrl, d.startsAt)} className="inline-flex min-h-[40px] items-center rounded-full bg-blue text-white text-sm font-[800] px-4 no-underline hover:opacity-90">
-                      Book {when(d.startsAt)}{d.label ? ` · ${d.label}` : ''}
+                      Book {when(d.startsAt, d.endsAt)}{d.label ? ` · ${d.label}` : ''}
                     </a>
+                    {d.venue && <p className="text-sm text-mid mt-1">{d.venue}</p>}
                   </li>
                 ))}
               </ul>
