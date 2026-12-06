@@ -60,12 +60,12 @@ const pillars = [
 
 const chips = (slot: SessionSlot) => [
   { icon: 'mdi:calendar-clock', label: `Every ${slot.day} · ${slot.time}` },
-  { icon: 'mdi:swap-horizontal', label: 'Levels alternate each intake' },
+  { icon: 'mdi:swap-horizontal', label: 'Parts alternate each intake' },
   { icon: 'mdi:account-group', label: 'Complete beginners' },
 ];
 
-// "Tue 20 Oct 2026" from Members' next bookable start for a level. These
-// labels were hardcoded and Level 2 kept showing 15 Sep after it had started.
+// Intake dates are sourced from Members. Support existing Level labels while
+// switching public-facing wording to Part 1 and Part 2.
 const intakeLabel = (iso: string | undefined) =>
   iso
     ? `Next intake: ${new Intl.DateTimeFormat('en-GB', {
@@ -92,7 +92,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Do I need to bring my own skates and protective equipment?',
     answer:
-      'Free skate hire is available for Beginners Foundation Level 1 only, when booking the full paid course, subject to size availability (UK 3-10). Select your skate size once when booking for the whole course. Skate hire is not available for Level 2, subscriptions or walk-ins; please bring your own roller skates for these. We strongly recommend wearing a helmet, wrist guards, elbow pads and knee pads, particularly while learning.',
+      'Free skate hire is available for Beginners Foundation Part 1 only, when booking the full paid course, subject to size availability (UK 3-10). Select your skate size once when booking for the whole course. Skate hire is not available for Part 2, subscriptions or walk-ins; please bring your own roller skates for these. We strongly recommend wearing a helmet, wrist guards, elbow pads and knee pads, particularly while learning.',
   },
   {
     question: 'What is the age requirement?',
@@ -105,9 +105,9 @@ const faqs: FaqItem[] = [
       'Yes. Beginners Foundation is delivered as a progressive course, with each class building on the skills covered during the previous week. We therefore recommend attending every scheduled class. Individual classes are sold as part of the block, so a missed class cannot be transferred, refunded or replaced. The course itself can be cancelled from your account up to 48 hours before it begins, for a full refund.',
   },
   {
-    question: 'Do I need to complete both levels?',
+    question: 'Do I need to complete both parts?',
     answer:
-      "We recommend completing both Level 1 and Level 2 before attending Skate Jam with Coaching, our coached open skate session — Skate Jam is the equivalent next step, and its pace and environment may feel overwhelming without these foundation skills in place first.\n\nBoth levels run on Tuesdays and alternate between intakes, so you take them one after the other rather than at the same time. Level 1 runs in one block and Level 2 in the next — see the intake dates above.",
+      "Part 1 welcomes absolute beginners and improvers. Our coaches work in smaller groups, tailoring exercises to ability. Part 1 is about strong fundamentals, not easy skating: balance, weight shifting, bubbles, stopping, manuals and crossovers. Part 2 builds on those foundations with greater control and more connected movement. We encourage repeating Part 1, even after taking Part 2, because four weeks is not always enough to practise and consolidate every skill. Both parts run on Tuesdays and alternate between intakes; see the upcoming dates above.",
   },
   {
     question: 'Can friends or family come to watch?',
@@ -117,11 +117,15 @@ const faqs: FaqItem[] = [
 ];
 
 export default async function BeginnersFoundationsPage() {
-  const [[l1], [l2], price] = await Promise.all([
+  const [part1Dates, part2Dates, legacy1Dates, legacy2Dates, price] = await Promise.all([
+    liveDates('beginners-foundation', 1, 'Part 1'),
+    liveDates('beginners-foundation', 1, 'Part 2'),
     liveDates('beginners-foundation', 1, 'Level 1'),
     liveDates('beginners-foundation', 1, 'Level 2'),
     sessionPrices('beginners-foundation'),
   ]);
+  const l1 = [...part1Dates, ...legacy1Dates].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const l2 = [...part2Dates, ...legacy2Dates].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
   const [ages, upcomingBlocks, slot] = await Promise.all([
     sessionAges('beginners-foundation'),
     courseBlocks('beginners-foundation'),
@@ -158,9 +162,11 @@ export default async function BeginnersFoundationsPage() {
             className="text-mid leading-[1.8] max-w-[560px]"
             style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1rem)' }}
           >
-            Never skated before, or want to go back to basics? Beginners Foundation takes
-            you from your first steps on skates through bubbles, crossovers, transitions,
-            balance, manuals and pivots — one skill at a time, with a coach alongside you.
+            New to skating or looking to improve? Part 1 is for absolute beginners and
+            improvers alike. We use smaller groups and exercises tailored to your level,
+            helping you strengthen balance, weight shifting, bubbles, stopping, manuals
+            and crossovers. Part 1 means fundamentals, not necessarily easy — and
+            repeating the course is encouraged so you can practise at your own pace.
           </p>
         </section>
 
@@ -198,14 +204,14 @@ export default async function BeginnersFoundationsPage() {
           <div className="flex items-center gap-3 mb-6">
             <div className="flex-1 h-px bg-border" />
             <p className="text-[11px] font-[800] uppercase tracking-[0.15em] text-muted whitespace-nowrap">
-              🎟 The two levels
+              🎟 The two parts
             </p>
             <div className="flex-1 h-px bg-border" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-            {/* Level 1 — Tuesdays, odd intake blocks */}
+            {/* Part 1 — foundations for beginners and improvers */}
             <div
               className="rounded-[20px] bg-card border border-border p-6 sm:p-8 flex flex-col"
               style={{ boxShadow: 'var(--shadow-sm)' }}
@@ -215,12 +221,13 @@ export default async function BeginnersFoundationsPage() {
                 {intakeLabel(l1?.startsAt)}
               </span>
               <h2 className="text-[1.25rem] font-[900] text-black leading-[1.15] mb-1">
-                Level 1
+                Part 1
               </h2>
               <p className="text-2xl font-[900] text-red mb-3">{price.online} / course</p>
               <p className="text-sm text-mid leading-[1.7] mb-2 flex-1">
-                Suitable for complete beginners or improvers who are learning and developing
-                the basic foundations of roller skating.
+                For absolute beginners and improvers. Small groups tailor balance, weight shifting,
+                bubbles, stops, manuals and crossovers to your ability. Repeating Part 1
+                is encouraged — strong foundations take time and practice.
               </p>
               <a
                 href={LINKS.beginnersFoundations}
@@ -233,7 +240,7 @@ export default async function BeginnersFoundationsPage() {
               </a>
             </div>
 
-            {/* Level 2 — Tuesdays, even intake blocks */}
+            {/* Part 2 — developing foundations further */}
             <div
               className="rounded-[20px] bg-blue p-6 sm:p-8 flex flex-col"
               style={{ boxShadow: 'var(--shadow-blue)' }}
@@ -243,13 +250,12 @@ export default async function BeginnersFoundationsPage() {
                 {intakeLabel(l2?.startsAt)}
               </span>
               <h2 className="text-[1.25rem] font-[900] text-white leading-[1.15] mb-1">
-                Level 2
+                Part 2
               </h2>
               <p className="text-2xl font-[900] text-white mb-3">{price.online} / course</p>
               <p className="text-sm text-white/80 leading-[1.7] mb-2 flex-1">
-                Suitable for advanced beginners or those who have completed Level 1. This level
-                focuses on combining your foundations and developing them into more controlled
-                skills and movement.
+                For skaters ready to build on their foundations, combine movements and improve
+                control and technique. Returning to Part 1 for extra practice is welcome.
               </p>
               <a
                 href={LINKS.beginnersFoundations}
@@ -272,8 +278,8 @@ export default async function BeginnersFoundationsPage() {
               alike and mean different things. Source: vaults/EMPOWR CIC/
               entities/sessions.md, "Cancellation & Refund Policy".
             */}
-            Both levels run on {slot.day}s at {venueName(slot.venue)} and alternate between
-            intakes, so only one level runs at a time. Missed classes cannot be transferred
+            Both parts run on {slot.day}s at {venueName(slot.venue)} and alternate between
+            intakes, so only one part runs at a time. Missed classes cannot be transferred
             or refunded, but you can cancel the whole course from your account up to 48
             hours before it begins.
           </p>
@@ -331,15 +337,16 @@ export default async function BeginnersFoundationsPage() {
                     level === 2 ? 'bg-blue text-warm-white' : 'bg-blue-pale text-blue'
                   }`}
                 >
-                  Level {level}
+                  Part {level}
                 </span>
               </li>
             ))}
           </ul>
 
           <p className="text-sm text-mid text-center mt-6">
-            Every block is four weeks, {slot.day}s {slot.time}. Taking both levels means
-            two blocks: a Level 1 block, then a later Level 2 block from the list above.
+            Every block is four weeks, {slot.day}s {slot.time}. Part 1 and Part 2 run as
+            separate intakes. You can repeat Part 1 to strengthen your fundamentals,
+            even if you have already taken Part 2.
           </p>
         </section>
 
