@@ -131,7 +131,10 @@ export default async function BeginnersFoundationsPage() {
     courseBlocks('beginners-foundation'),
     sessionSlot('beginners-foundation', { day: 'Tuesday', time: '7:30–9:30 PM', venue: 'Honor Oak Community Centre, 50 Turnham Road, London, SE4 2JD' }),
   ]);
-  // End of the block's last class, London time (23:59 BST/GMT is close enough for a list).
+  // Only advertise intakes which have not yet started. An in-progress December
+  // block stays available in Members for existing participants but should not
+  // appear ahead of the upcoming January intake on EELA.
+  const futureBlocks = upcomingBlocks.filter((block) => Date.parse(block.startsAt) > Date.now());
 
   return (
     <>
@@ -321,10 +324,10 @@ export default async function BeginnersFoundationsPage() {
           </div>
 
           <ul className="rounded-[20px] bg-card border border-border overflow-hidden">
-            {upcomingBlocks.length === 0 && (
+            {futureBlocks.length === 0 && (
               <li className="px-5 py-4 sm:px-7 text-sm font-[700] text-mid">New dates coming soon</li>
             )}
-            {upcomingBlocks.map(({ dates, level }, i) => (
+            {futureBlocks.map(({ dates, level }, i) => (
               <li
                 key={dates}
                 className={`flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7 ${
