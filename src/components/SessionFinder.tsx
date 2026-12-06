@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import posthog from 'posthog-js';
 import { DAYS, TYPES, matches, readFilters, type Filters, type FinderRow } from '@/lib/finder';
+import { FINDER_ARTWORK } from '@/lib/finder-artwork';
 
 const TYPE_LABEL: Record<string, string> = { lesson: 'Lessons', session: 'Sessions', camp: 'Camps', event: 'Events' };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -122,6 +124,17 @@ export function FinderView({ rows, f, set = () => {}, clear }: { rows: FinderRow
               <span className="text-[11px] font-[800] uppercase tracking-[0.12em] text-red">{r.type}</span>
               <span className="text-sm text-mid">Ages {r.ages}{r.price ? ` · ${r.price}` : ''}</span>
             </div>
+            {FINDER_ARTWORK[r.offering]?.map(({ path, alt, width, height }) => (
+              <Image
+                key={path}
+                src={path}
+                alt={alt}
+                width={width}
+                height={height}
+                unoptimized
+                className="mb-3 h-auto w-full rounded-xl"
+              />
+            ))}
             <ul className="text-sm text-mid mb-3">
               {r.slots.map((s, i) => (
                 <li key={i}>{slotText(s)} · {s.venue}</li>
