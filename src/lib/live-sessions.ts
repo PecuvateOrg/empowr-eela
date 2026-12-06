@@ -152,7 +152,7 @@ const londonDate = (iso: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'Europe/London' }).format(new Date(iso));
 
 export interface CourseBlock {
-  level: number | null; // from the run label, "Level 2 - Tuesdays"
+  level: number | null; // supports both "Part 2" and legacy "Level 2" run labels
   dates: string; // "20 Oct – 10 Nov 2026"
   startsAt: string;
 }
@@ -167,7 +167,7 @@ export async function courseBlocks(slug: string): Promise<CourseBlock[]> {
       const end = d.ends_at ?? d.starts_at;
       const sameYear = londonDate(d.starts_at, { year: 'numeric' }) === londonDate(end, { year: 'numeric' });
       const from = londonDate(d.starts_at, sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
-      const level = /Level (\d+)/.exec(d.label ?? '')?.[1];
+      const level = /(?:Part|Level) (\d+)/i.exec(d.label ?? '')?.[1];
       return {
         level: level ? Number(level) : null,
         dates: `${from} – ${londonDate(end, { day: 'numeric', month: 'short', year: 'numeric' })}`,
