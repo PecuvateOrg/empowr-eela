@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
+  // "./" resolves to each page's own URL (ARS R4).
+  alternates: { canonical: './' },
   openGraph: {
     title: 'EELA by Empowr',
     description: 'EELA — the home for all Empowr CIC sessions. Browse programmes for kids, teens and adults.',
