@@ -7,6 +7,9 @@ Disallow: /dashboard/
 
 User-agent: GPTBot
 Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
 Disallow: /account/
 Disallow: /dashboard/
 
