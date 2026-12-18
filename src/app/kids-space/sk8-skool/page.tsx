@@ -74,8 +74,8 @@ export default async function KidsSk8SkoolPage() {
             className="text-mid leading-[1.8] max-w-[600px]"
             style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1rem)' }}
           >
-            A progressive skating programme delivered by ECCP Certified coaches. Choose a
-            weekly kids class, or an all-ages session the whole family can attend together.
+            A progressive roller skating programme in Lewisham, south-east London, delivered
+            by ECCP Certified coaches. Choose a weekly kids class, or an all-ages session the whole family can attend together.
           </p>
         </section>
 

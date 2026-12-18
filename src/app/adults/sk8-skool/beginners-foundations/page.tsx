@@ -165,7 +165,8 @@ export default async function BeginnersFoundationsPage() {
             className="text-mid leading-[1.8] max-w-[560px]"
             style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1rem)' }}
           >
-            New to skating or looking to improve? Part 1 is for absolute beginners and
+            A coached roller skating course for adults in Lewisham, south-east London. New to
+            skating or looking to improve? Part 1 is for absolute beginners and
             improvers alike. We use smaller groups and exercises tailored to your level,
             helping you strengthen balance, weight shifting, bubbles, stopping, manuals
             and crossovers. Part 1 means fundamentals, not necessarily easy — and

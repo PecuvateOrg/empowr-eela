@@ -93,7 +93,8 @@ export default async function Sk8SkoolKidzPage() {
             className="text-mid leading-[1.8] max-w-[600px]"
             style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1rem)' }}
           >
-            A progressive skating programme delivered by ECCP Certified coaches — building
+            Weekly roller skating lessons for children aged 5–12 in Lewisham, south-east
+            London, delivered by ECCP Certified coaches — building
             balance, coordination, confidence and a love of movement. Choose the day that
             works best for your family.
           </p>

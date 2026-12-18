@@ -103,7 +103,8 @@ export default async function Sk8SkoolAllAgesContent({ backHref }: Sk8SkoolAllAg
             className="text-mid leading-[1.8] max-w-[560px]"
             style={{ fontSize: 'clamp(0.9rem, 1.8vw, 1rem)' }}
           >
-            A progressive skating programme open to all ages — the same coached structure
+            A progressive roller skating programme in Lewisham, south-east London, open to all
+            ages — the same coached structure
             as Sk8 Skool for Kidz, but with a broader age range so children and adults can
             learn and skate together, every Saturday.
           </p>
