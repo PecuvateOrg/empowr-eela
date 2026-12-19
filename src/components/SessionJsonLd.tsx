@@ -1,6 +1,7 @@
 import { getOfferings, SCHEMA_TYPE } from '@/lib/offerings';
 import { getLiveSessions } from '@/lib/live-sessions';
 import { SITE_URL } from '@/lib/site-index';
+import { districts, parseVenue, placeFor } from '@/lib/venue-place';
 
 // schema.org Event-subtype markup (EducationEvent for lessons, SportsEvent
 // for sessions, Event for camps and events — from the KB Type) for one session's upcoming bookable dates, for
@@ -22,11 +23,13 @@ export default async function SessionJsonLd({ offering, path }: { offering: stri
   // A course already under way still sells (Members allows it), but an Event
   // that started weeks ago misleads in a search result — upcoming only.
   const now = Date.now();
-  const events = session.dates
+  const upcoming = session.dates
     .filter((d) => d.bookable && Date.parse(d.starts_at) > now)
-    .slice(0, MAX_EVENTS)
-    .map((d) => {
-      const [venueName, ...rest] = (d.venue ?? facts.venue).split(', ');
+    .slice(0, MAX_EVENTS);
+  const area = await districts(
+    upcoming.map((d) => parseVenue(d.venue ?? facts.venue).postcode).filter((p): p is string => !!p),
+  );
+  const events = upcoming.map((d) => {
       return {
         '@type': SCHEMA_TYPE[facts.type],
         name: d.label ? `${session.title} — ${d.label}` : session.title,
@@ -35,7 +38,7 @@ export default async function SessionJsonLd({ offering, path }: { offering: stri
         ...(d.ends_at ? { endDate: d.ends_at } : {}),
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: { '@type': 'Place', name: venueName, address: rest.join(', ') || venueName },
+        location: placeFor(d.venue ?? facts.venue, area),
         organizer: { '@type': 'Organization', name: 'Empowr CIC', url: 'https://empowrcic.org' },
         ...(facts.onlinePence !== null
           ? {
