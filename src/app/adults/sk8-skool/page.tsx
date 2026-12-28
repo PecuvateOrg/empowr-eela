@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Icon } from '@iconify/react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import SkateSchoolMasterclassCard from '@/components/SkateSchoolMasterclassCard';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import type { Programme } from '@/lib/types';
 import { courseBlocks, sessionAges, monthYear, dayMonth, yearOf } from '@/lib/live-sessions';
@@ -142,6 +143,7 @@ export default async function Sk8SkoolPage() {
             {offerings(facts).map((offering) => (
               <ProgrammeCard key={offering.id} {...offering} />
             ))}
+            <SkateSchoolMasterclassCard />
           </div>
         </section>
 
