@@ -17,7 +17,7 @@ export default async function SkateSchoolMasterclassCard() {
     <ProgrammeCard
       tag="One-off masterclass"
       tagColor="text-blue"
-      title={offering.title}
+      title="Sk8 Skool Masterclass"
       icon={<Icon icon="mdi:roller-skate" width={36} height={36} className="text-blue" />}
       bullets={[
         'One focused roller skating skill per session',
