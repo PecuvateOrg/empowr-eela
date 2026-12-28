@@ -27,6 +27,7 @@ export const LINKS = {
   sk8famTee: 'https://s1wadc-5h.myshopify.com/products/empowr-sk8fam-t-shirt-built-through-community',
 
   // Adults programmes
+  adultSk8Skool:     `${MEMBERS_BASE_URL}/sessions/sk8-skool-for-adults`,
   synkron8:          `${MEMBERS_BASE_URL}/sessions/synkron8`,
   // ⚠️ Key is PLURAL, slug is SINGULAR, and that mismatch is correct — not a
   // typo to tidy. The key matches EELA's own /adults/sk8-skool/beginners-
