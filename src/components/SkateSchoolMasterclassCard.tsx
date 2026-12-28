@@ -25,7 +25,7 @@ export default async function SkateSchoolMasterclassCard() {
       icon={<Icon icon="mdi:roller-skate" width={36} height={36} className="text-blue" />}
       bullets={[
         'One focused roller skating skill per session',
-        'See the next theme and level on the booking page',
+        next.label ? `Theme: ${next.label}` : 'See the next theme and level on the booking page',
         `Next masterclass: ${dateLabel.format(new Date(next.starts_at))}`,
       ]}
       bookingUrl={LINKS.skateSchoolMasterclass}
