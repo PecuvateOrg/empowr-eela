@@ -81,7 +81,7 @@ export default async function MasterclassPage() {
     { question: 'Who is the masterclass for?', answer: backwards
       ? `This session is for skaters${ages ? ` aged ${ages}` : ''} who can already roll backwards with control. You do not need to know how to dip, but it is not a first-steps class.`
       : `Each theme has its own skill requirements.${ages ? ` Ages ${ages}.` : ''} Check the details for your chosen date before booking.` },
-    { question: 'What should I bring?', answer: 'Bring your quad roller skates, water and protective kit. We recommend a helmet, wrist guards, elbow pads and knee pads. Do not assume equipment hire is available; check before booking if you need kit.' },
+    { question: 'What should I bring?', answer: 'Bring your quad roller skates, water and protective kit. We recommend a helmet, wrist guards, elbow pads and knee pads. We do not offer skate hire for this masterclass.' },
     { question: 'How do I book?', answer: 'Choose your date through Empowr Members. If you already have an account, sign in. If you are new, create an account to complete your booking.' },
     ...(ladywell ? [{ question: 'Is there parking at The Ladywell Centre?', answer: 'There is free on-site parking at the front of the building, including Blue Badge bays. See Plan your route for the address and public transport options.' }] : []),
   ];
