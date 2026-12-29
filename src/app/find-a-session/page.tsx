@@ -8,6 +8,7 @@ import { getLiveSessions } from '@/lib/live-sessions';
 import { buildRows } from '@/lib/finder';
 import { finderEventImagePath } from '@/lib/finder-artwork';
 import { SITE_URL } from '@/lib/site-index';
+import { districts, parseVenue, placeFor } from '@/lib/venue-place';
 
 // Every session in one place, filterable by who, age, day and type, each with
 // its next dates and a Book button (target: 1–2 clicks to a date). Built at
@@ -27,10 +28,14 @@ export const metadata: Metadata = {
 export default async function FindASessionPage() {
   const [kb, live] = await Promise.all([getOfferings(), getLiveSessions()]);
   const rows = buildRows(kb, live);
+  const area = await districts(
+    rows
+      .flatMap((row) => row.dates.map((date) => parseVenue(date.venue ?? row.slots[0].venue).postcode))
+      .filter((p): p is string => !!p),
+  );
   const events = rows.flatMap((row) => {
     const price = kb.find(({ offering }) => offering === row.offering)?.onlinePence;
     return row.dates.map((date) => {
-      const [name, ...address] = (date.venue ?? row.slots[0].venue).split(', ');
       return {
         '@type': SCHEMA_TYPE[row.type],
         name: date.label ? `${row.title} — ${date.label}` : row.title,
@@ -40,7 +45,8 @@ export default async function FindASessionPage() {
         ...(date.endsAt ? { endDate: date.endsAt } : {}),
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: { '@type': 'Place', name, address: address.join(', ') || name },
+        location: placeFor(date.venue ?? row.slots[0].venue, area),
+        organizer: { '@type': 'Organization', name: 'Empowr CIC', url: 'https://empowrcic.org' },
         offers: {
           '@type': 'Offer',
           url: date.bookUrl,
