@@ -6,9 +6,11 @@ import Footer from '@/components/Footer';
 import SkateSchoolMasterclassCard from '@/components/SkateSchoolMasterclassCard';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import type { Programme } from '@/lib/types';
-import { courseBlocks, sessionAges, monthYear, dayMonth, yearOf } from '@/lib/live-sessions';
+import { LINKS } from '@/lib/links';
+import { formatPence } from '@/lib/offerings';
+import { courseBlocks, getLiveSessions, sessionAges, monthYear, dayMonth, yearOf } from '@/lib/live-sessions';
 
-// Card copy reads Members' live course dates and ages (same literal as LIVE_REVALIDATE).
+// Card copy reads Members' live dates, prices and ages (same literal as LIVE_REVALIDATE).
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
@@ -69,10 +71,11 @@ const offerings = ({ bfIntake, p2sFrom, allAges }: CardFacts): Programme[] => [
 ];
 
 export default async function Sk8SkoolPage() {
-  const [bf, p2s, allAges] = await Promise.all([
+  const [bf, p2s, allAges, live] = await Promise.all([
     courseBlocks('beginners-foundation'),
     courseBlocks('prep-to-street-skate'),
     sessionAges('sk8-skool-all-ages'),
+    getLiveSessions(),
   ]);
   // Next block not yet started; a block under way can still be joined, but
   // the card advertises the next intake.
@@ -82,6 +85,28 @@ export default async function Sk8SkoolPage() {
     p2sFrom: p2s.length ? `Summer ${yearOf(p2s[0].startsAt)} blocks, from ${dayMonth(p2s[0].startsAt)}` : 'Summer blocks, dates coming soon',
     allAges,
   };
+  // The paid drop-in stays off EELA while it is inactive in Members, or
+  // when there are no upcoming dates a visitor can book.
+  const adult = live.find((session) => session.slug === 'sk8-skool-for-adults'
+    && session.bookable
+    && session.dates.some((date) => date.bookable && Date.parse(date.starts_at) > Date.now()));
+  const cards = offerings(facts);
+  if (adult) {
+    cards.unshift({
+      id: adult.slug,
+      tag: 'Drop-in lesson',
+      tagColor: 'text-blue',
+      title: adult.title,
+      icon: <Icon icon="mdi:roller-skate" width={36} height={36} className="text-blue" />,
+      bullets: [
+        'Small-group coaching tailored to your ability',
+        'Choose a date without booking a course',
+        ...(adult.price_pence === null ? [] : [`${formatPence(adult.price_pence)} per session`]),
+      ],
+      bookingUrl: LINKS.adultSk8Skool,
+      buttonLabel: 'See dates & book',
+    });
+  }
   return (
     <>
       <Navbar />
@@ -140,7 +165,7 @@ export default async function Sk8SkoolPage() {
           </div>
 
           <div className="flex flex-col gap-4 max-w-[660px] mx-auto">
-            {offerings(facts).map((offering) => (
+            {cards.map((offering) => (
               <ProgrammeCard key={offering.id} {...offering} />
             ))}
             <SkateSchoolMasterclassCard />
