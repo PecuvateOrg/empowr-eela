@@ -65,6 +65,8 @@ export const LINKS = {
   membersSignup:     `${MEMBERS_BASE_URL}/signup`,
   membersLogin:      `${MEMBERS_BASE_URL}/login`,
 
+  skateSchoolMasterclass: `${MEMBERS_BASE_URL}/sessions/sk8-skool-masterclass`,
+
   // Children / family
   rollerQuadCampsHAF:     'https://app.holidayactivities.com/parent/providers/empowr-cic',
   kidzSpace:              'https://empowrcic.wixsite.com/empowrcic/kidzspace',

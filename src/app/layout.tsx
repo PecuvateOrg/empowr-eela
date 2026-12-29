@@ -33,6 +33,8 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
+  // "./" resolves to each page's own URL (ARS R4).
+  alternates: { canonical: './' },
   openGraph: {
     title: 'EELA by Empowr',
     description: 'EELA — the home for all Empowr CIC sessions. Browse programmes for kids, teens and adults.',
@@ -56,12 +58,11 @@ const jsonLd = [
     "@type": "Organization",
     "name": "Empowr CIC",
     "url": "https://empowrcic.org",
-    "description": "Empowr CIC is a UK-based Community Interest Company focused on empowering individuals through education, employment, and community connection.",
+    "description": "Empowr CIC is a movement working towards becoming a nationally recognised Health Activities Provider promoting lifelong wellbeing through experiential learning.",
     "sameAs": [
       "https://www.linkedin.com/company/empowr-cic",
       "https://www.instagram.com/empowr.cic",
-      "https://www.facebook.com/empowr.cic",
-      "https://www.youtube.com/@empowr.cic"
+      "https://www.facebook.com/empowr.cic"
     ]
   },
   {

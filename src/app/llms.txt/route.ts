@@ -2,6 +2,7 @@ import { SITE_PAGES, SITE_URL, type SitePage } from '@/lib/site-index'
 import { formatPence, getOfferings, type Offering } from '@/lib/offerings'
 import { checkLiveJoin, checkOfferingPages, OFFERING_PAGES } from '@/lib/offering-pages'
 import { getLiveSessions } from '@/lib/live-sessions'
+import { districts, parseVenue } from '@/lib/venue-place'
 
 // /llms.txt — the plain-text index AI tools read (llmstxt.org format).
 // The page list is generated from every page in app/ (lib/site-index); only
@@ -47,7 +48,7 @@ function prices(o: Offering) {
   return parts.join(', ')
 }
 
-function factLine(o: Offering) {
+function factLine(o: Offering, area: Map<string, string>) {
   const paths = OFFERING_PAGES[o.offering] ?? []
   // No EELA page yet: name it from its slug, unlinked (Members is never a destination).
   const head = paths.length
@@ -58,7 +59,9 @@ function factLine(o: Offering) {
   const dates = o.dates.replace(/\s*—\s*see below\.?$/i, '')
   const slot = o.slot ? ` (${o.slot})` : ''
   const price = prices(o)
-  return `- ${head}${slot}: ${when}, ${o.venue}. Ages ${o.ages}.${price ? ` ${price}.` : ''} Runs: ${dates}.${STATUS_NOTE[o.status]}`
+  const pc = parseVenue(o.venue).postcode
+  const where = pc && area.has(pc) ? `${o.venue} (${area.get(pc)})` : o.venue
+  return `- ${head}${slot}: ${when}, ${where}. Ages ${o.ages}.${price ? ` ${price}.` : ''} Runs: ${dates}.${STATUS_NOTE[o.status]}`
 }
 
 export async function GET() {
@@ -66,6 +69,7 @@ export async function GET() {
   checkOfferingPages(offerings)
   // Runs on every build and revalidation: KB ↔ Members drift is logged, not fatal.
   checkLiveJoin(offerings, live)
+  const area = await districts(offerings.map((o) => parseVenue(o.venue).postcode).filter((p): p is string => !!p))
 
   const placed = new Set<string>()
   const blocks = SECTIONS.map(({ title, match }) => {
@@ -77,7 +81,7 @@ export async function GET() {
   const rest = SITE_PAGES.filter((p) => !placed.has(p.path))
   blocks.push(`## About and your account\n\n${rest.map(line).join('\n')}`)
 
-  const facts = `## Session facts\n\nFrom Empowr's knowledge base. Prices in GBP.\n\n${offerings.map(factLine).join('\n')}`
+  const facts = `## Session facts\n\nFrom Empowr's knowledge base. Prices in GBP.\n\n${offerings.map((o) => factLine(o, area)).join('\n')}`
 
   return new Response(`${INTRO}\n\n${facts}\n\n${blocks.join('\n\n')}\n`, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
