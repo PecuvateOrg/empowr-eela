@@ -6,7 +6,6 @@ import Footer from '@/components/Footer';
 import SkateSchoolMasterclassCard from '@/components/SkateSchoolMasterclassCard';
 import ProgrammeCard from '@/components/ProgrammeCard';
 import type { Programme } from '@/lib/types';
-import { LINKS } from '@/lib/links';
 import { formatPence } from '@/lib/offerings';
 import { courseBlocks, getLiveSessions, sessionAges, monthYear, dayMonth, yearOf } from '@/lib/live-sessions';
 
@@ -94,17 +93,17 @@ export default async function Sk8SkoolPage() {
   if (adult) {
     cards.unshift({
       id: adult.slug,
-      tag: 'Drop-in lesson',
+      tag: 'Thursday drop-in · Ages 15+',
       tagColor: 'text-blue',
       title: adult.title,
       icon: <Icon icon="mdi:roller-skate" width={36} height={36} className="text-blue" />,
       bullets: [
         'Small-group coaching tailored to your ability',
-        'Choose a date without booking a course',
+        'Free quad skate hire with online bookings, subject to availability',
         ...(adult.price_pence === null ? [] : [`${formatPence(adult.price_pence)} per session`]),
       ],
-      bookingUrl: LINKS.adultSk8Skool,
-      buttonLabel: 'See dates & book',
+      bookingUrl: '/adults/sk8-skool/for-adults',
+      buttonLabel: 'View details',
     });
   }
   return (
