@@ -31,7 +31,27 @@ const joined = buildRows([kb, kb], [lesson], now);
 assert.equal(joined.length, 1);
 assert.equal(joined[0].dates.length, 1);
 assert.equal(joined[0].minAge, 16);
-const required = Object.keys(OFFERING_PAGES).filter(s => s !== slug).map(offering => ({ offering }));
+const adults = 'sk8-skool-for-adults';
+const thursday = {
+  ...lesson, slug: adults, title: 'Sk8 Skool for Adults',
+  dates: [{ ...date, label: null, starts_at: '2030-06-06T18:30:00Z', ends_at: '2030-06-06T20:30:00Z',
+    book_url: 'https://example.org/book/2' }],
+};
+const both = buildRows([], [lesson, thursday], now);
+assert.equal(both.length, 2);
+assert.deepEqual(both[0], row);
+assert.equal(both[1].see, '/adults/sk8-skool/for-adults');
+assert(matches(both[1], { who: 'adults', day: 'thursday', age: 15, type: 'lesson' }));
+assert(!matches(both[1], { day: 'saturday' }));
+assert(!matches(both[1], { age: 14 }));
+assert.equal(both[1].dates[0].bookUrl, thursday.dates[0].book_url);
+const adultKb = { ...kb, offering: adults, day: 'Thursday' };
+const overlap = buildRows([adultKb], [lesson, thursday], now);
+assert.equal(overlap.length, 2);
+assert.equal(overlap[1].minAge, 16);
+assert.equal(overlap[1].dates.length, 1);
+
+const required = Object.keys(OFFERING_PAGES).filter(s => s !== slug && s !== adults).map(offering => ({ offering }));
 checkOfferingPages(required);
-checkOfferingPages([...required, kb]);
+checkOfferingPages([...required, kb, adultKb]);
 assert.throws(() => checkOfferingPages(required.slice(1)), /missing from the feed/);
