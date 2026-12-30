@@ -30,11 +30,11 @@ export default async function FindASessionPage() {
   const rows = buildRows(kb, live);
   const area = await districts(
     rows
-      .flatMap((row) => row.dates.map((date) => parseVenue(date.venue ?? row.slots[0].venue).postcode))
+      .flatMap((row) => row.dates.map((date) => parseVenue(date.venue ?? row.slots[0]?.venue ?? '').postcode))
       .filter((p): p is string => !!p),
   );
   const events = rows.flatMap((row) => {
-    const price = kb.find(({ offering }) => offering === row.offering)?.onlinePence;
+    const price = row.onlinePence;
     return row.dates.map((date) => {
       return {
         '@type': SCHEMA_TYPE[row.type],
@@ -45,7 +45,7 @@ export default async function FindASessionPage() {
         ...(date.endsAt ? { endDate: date.endsAt } : {}),
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: placeFor(date.venue ?? row.slots[0].venue, area),
+        location: placeFor(date.venue ?? row.slots[0]?.venue ?? '', area),
         organizer: { '@type': 'Organization', name: 'Empowr CIC', url: 'https://empowrcic.org' },
         offers: {
           '@type': 'Offer',
