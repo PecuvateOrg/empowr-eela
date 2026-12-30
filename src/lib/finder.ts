@@ -1,7 +1,7 @@
 import type { Offering, OfferingType } from './offerings';
 import type { LiveSession } from './live-sessions';
 import { formatPence } from './offerings';
-import { OFFERING_PAGES } from './offering-pages';
+import { MASTERCLASS, OFFERING_PAGES } from './offering-pages';
 import { SITE_PAGES } from './site-index';
 
 // Data and filtering for /find-a-session. Pure, so the filters can be tested
@@ -35,6 +35,7 @@ export interface FinderRow {
   maxAge: number | null;
   status: Offering['status'];
   slots: { label: string | null; day: string; time: string; venue: string }[];
+  onlinePence: number | null;
   price: string | null;
   see: string | null;
   moreDates: string | null;
@@ -64,6 +65,12 @@ function price(o: Offering): string | null {
   return `${formatPence(o.onlinePence)}${o.subscriptionMonthlyPence !== null ? ` or ${formatPence(o.subscriptionMonthlyPence)}/month` : ''}`;
 }
 
+function upcoming(members: LiveSession | undefined, now: number): FinderDate[] {
+  return (members?.dates ?? [])
+    .filter((d) => d.bookable && Date.parse(d.starts_at) > now)
+    .map((d) => ({ startsAt: d.starts_at, endsAt: d.ends_at, label: d.label, venue: d.venue, bookUrl: d.book_url }));
+}
+
 export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now()): FinderRow[] {
   const rows = new Map<string, FinderRow>();
   for (const o of kb) {
@@ -72,9 +79,7 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
       const members = live.find((l) => l.slug === o.offering);
       const page = OFFERING_PAGES[o.offering]?.[0] ?? null;
       const { min, max } = parseAges(o.ages);
-      const dates = (members?.dates ?? [])
-        .filter((d) => d.bookable && Date.parse(d.starts_at) > now)
-        .map((d) => ({ startsAt: d.starts_at, endsAt: d.ends_at, label: d.label, venue: d.venue, bookUrl: d.book_url }));
+      const dates = upcoming(members, now);
       row = {
         offering: o.offering,
         // No Members row or page (off-platform): readable slug, as /llms.txt does.
@@ -88,6 +93,7 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
         maxAge: max,
         status: o.status,
         slots: [],
+        onlinePence: o.onlinePence,
         price: price(o),
         see: page,
         moreDates: o.status === 'Off-platform' ? null : (members?.session_url ?? null),
@@ -99,6 +105,33 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
     row.slots.push({ label: o.slot, day: o.day, time: o.time, venue: o.venue });
     const day = o.day.toLowerCase() as Day;
     if (DAYS.includes(day) && !row.days.includes(day)) row.days.push(day);
+  }
+  // Use the detail page's Members data only while there is no KB row.
+  // Without a regular slot we need a venue on each occurrence for Event markup.
+  const lesson = live.find((l) => l.slug === MASTERCLASS);
+  if (!rows.has(MASTERCLASS) && lesson?.bookable && lesson.age_min != null) {
+    const dates = upcoming(lesson, now)
+      .filter((d) => d.venue?.trim())
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    if (dates.length) {
+      const { age_min: min, age_max: max, price_pence: onlinePence } = lesson;
+      rows.set(MASTERCLASS, {
+        offering: MASTERCLASS,
+        title: lesson.title,
+        type: 'Lesson',
+        ages: max == null ? `${min}+` : `${min}–${max}`,
+        minAge: min,
+        maxAge: max,
+        status: 'Live',
+        slots: [],
+        onlinePence,
+        price: onlinePence == null ? null : onlinePence === 0 ? 'Free' : formatPence(onlinePence),
+        see: OFFERING_PAGES[MASTERCLASS][0],
+        moreDates: lesson.session_url,
+        dates: dates.slice(0, DATES_SHOWN),
+        days: [...new Set(dates.map((d) => londonDay(d.startsAt)))],
+      });
+    }
   }
   // Bookable soonest first; sessions without dates after them.
   return [...rows.values()].sort((a, b) => {
