@@ -1,7 +1,7 @@
 import type { Offering, OfferingType } from './offerings';
 import type { LiveSession } from './live-sessions';
 import { formatPence } from './offerings';
-import { MASTERCLASS, OFFERING_PAGES } from './offering-pages';
+import { MEMBERS_LESSONS, OFFERING_PAGES } from './offering-pages';
 import { SITE_PAGES } from './site-index';
 
 // Data and filtering for /find-a-session. Pure, so the filters can be tested
@@ -108,15 +108,16 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
   }
   // Use the detail page's Members data only while there is no KB row.
   // Without a regular slot we need a venue on each occurrence for Event markup.
-  const lesson = live.find((l) => l.slug === MASTERCLASS);
-  if (!rows.has(MASTERCLASS) && lesson?.bookable && lesson.age_min != null) {
+  for (const slug of MEMBERS_LESSONS) {
+    const lesson = live.find((l) => l.slug === slug);
+    if (rows.has(slug) || !lesson?.bookable || lesson.age_min == null) continue;
     const dates = upcoming(lesson, now)
       .filter((d) => d.venue?.trim())
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
     if (dates.length) {
       const { age_min: min, age_max: max, price_pence: onlinePence } = lesson;
-      rows.set(MASTERCLASS, {
-        offering: MASTERCLASS,
+      rows.set(slug, {
+        offering: slug,
         title: lesson.title,
         type: 'Lesson',
         ages: max == null ? `${min}+` : `${min}–${max}`,
@@ -126,7 +127,7 @@ export function buildRows(kb: Offering[], live: LiveSession[], now = Date.now())
         slots: [],
         onlinePence,
         price: onlinePence == null ? null : onlinePence === 0 ? 'Free' : formatPence(onlinePence),
-        see: OFFERING_PAGES[MASTERCLASS][0],
+        see: OFFERING_PAGES[slug][0],
         moreDates: lesson.session_url,
         dates: dates.slice(0, DATES_SHOWN),
         days: [...new Set(dates.map((d) => londonDay(d.startsAt)))],

@@ -2,14 +2,18 @@ import { SITE_PAGES } from './site-index';
 import type { Offering } from './offerings';
 import type { LiveSession } from './live-sessions';
 
-// This one-off lesson is published directly from Members until the KB lists it.
-export const MASTERCLASS = 'sk8-skool-masterclass';
+// These lessons are published directly from Members until the KB lists them.
+export const MEMBERS_LESSONS: ReadonlySet<string> = new Set([
+  'sk8-skool-masterclass',
+  'sk8-skool-for-adults',
+]);
 
 // Which EELA page describes each KB offering. Slugs and routes differ on
 // purpose (beginners-foundation → /beginners-foundations, roller-quad-camp →
 // /roller-quad-camps), so this is an explicit map, never derived from names.
 export const OFFERING_PAGES: Record<string, string[]> = {
-  [MASTERCLASS]: ['/adults/sk8-skool/masterclass'],
+  'sk8-skool-for-adults': ['/adults/sk8-skool/for-adults'],
+  'sk8-skool-masterclass': ['/adults/sk8-skool/masterclass'],
   'skate-jam': ['/adults/skate-jam'],
   'sk8-skool-kidz': ['/kids-space/sk8-skool/kidz'],
   'sk8-skool-all-ages': ['/kids-space/sk8-skool/all-ages', '/adults/sk8-skool/all-ages'],
@@ -40,7 +44,7 @@ export function checkOfferingPages(offerings: Offering[]): void {
     }
   }
   for (const [slug, paths] of Object.entries(OFFERING_PAGES)) {
-    if (slug !== MASTERCLASS && !inFeed.has(slug)) problems.push(`offering "${slug}" is mapped but missing from the feed`);
+    if (!MEMBERS_LESSONS.has(slug) && !inFeed.has(slug)) problems.push(`offering "${slug}" is mapped but missing from the feed`);
     for (const p of paths) if (!pages.has(p)) problems.push(`"${slug}" maps to ${p}, which is not a page`);
   }
   if (problems.length) throw new Error(`offering → page map:\n- ${problems.join('\n- ')}`);
